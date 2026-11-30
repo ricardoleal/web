@@ -1,0 +1,74 @@
+---
+import { formatDate, type Item } from '../lib/content';
+import EntryMeta from './EntryMeta.astro';
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+const days = Map.groupBy(items, (item) => item.date);
+---
+
+{Array.from(days, ([date, notes]) => (
+  <section class="day">
+    <h2>{date ? <time datetime={date}>{formatDate(date)}</time> : 'Undated'}</h2>
+    <ul class="notes">
+      {notes.map((note) => (
+        <li>
+          <a class="note-title" href={note.url}>{note.title}</a>
+          {note.description && <p class="note-summary">{note.description}</p>}
+          <EntryMeta minutes={note.minutes} tags={note.tags} />
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+
+<style>
+  .day {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 8px 20px;
+    padding: 18px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  h2 {
+    margin: 0;
+    font: inherit;
+    line-height: 1.65rem;
+    color: var(--text-secondary);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .notes > li + li {
+    margin-top: 16px;
+  }
+
+  .note-title {
+    font: 600 1.2rem/1.4 'Source Sans 3', Inter, sans-serif;
+  }
+
+  .note-summary {
+    max-width: 60ch;
+    margin: 2px 0 0;
+    font-size: .92rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  a:hover, a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+
+  @media (max-width: 480px) {
+    .day { grid-template-columns: 1fr; }
+  }
+</style>

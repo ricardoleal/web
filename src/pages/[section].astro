@@ -1,0 +1,38 @@
+---
+import ItemList from '../components/ItemList.astro';
+import NoteIndex from '../components/NoteIndex.astro';
+import Site from '../layouts/Site.astro';
+import { getSections } from '../lib/content';
+
+export async function getStaticPaths() {
+  return (await getSections()).map((section) => ({
+    params: { section: section.id },
+    props: { section },
+  }));
+}
+
+const { section } = Astro.props;
+---
+
+<Site title={`${section.title} | Ricardo Leal`} description={section.description}>
+  <section class="section-index">
+    <h1>{section.title}</h1>
+    <p>{section.description}</p>
+    {section.id === 'notes' ? <NoteIndex items={section.items} /> : <ItemList items={section.items} />}
+  </section>
+</Site>
+
+<style>
+  .section-index {
+    padding-top: 32px;
+  }
+
+  h1 {
+    margin-bottom: 6px;
+  }
+
+  p {
+    margin: 0 0 20px;
+    color: var(--text-secondary);
+  }
+</style>

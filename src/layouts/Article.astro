@@ -1,0 +1,314 @@
+---
+import { getSections, readingMinutes, sectionUrl } from '../lib/content';
+import EntryMeta from '../components/EntryMeta.astro';
+import Site from './Site.astro';
+
+const { frontmatter, headings = [], url, rawContent } = Astro.props;
+const { title, description } = frontmatter;
+
+if (typeof title !== 'string' || !title.trim()) {
+  throw new Error('Article must have a title in its frontmatter');
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const current = `${url.replace(/\/$/, '')}/`;
+const sections = await getSections();
+const section = sections.find((candidate) => candidate.items.some((entry) => entry.url === current));
+const index = section ? section.items.findIndex((entry) => entry.url === current) : -1;
+const item = section?.items[index];
+const newer = section && index > 0 ? section.items[index - 1] : undefined;
+const older = section && index >= 0 ? section.items[index + 1] : undefined;
+
+const minutes = readingMinutes(rawContent());
+const contents = headings.filter((heading: { depth: number }) => heading.depth === 2 || heading.depth === 3);
+---
+
+<Site title={`${title} | Ricardo Leal`} description={typeof description === 'string' ? description : undefined}>
+  <article>
+    <header class="article-heading">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href={`${base}/`}>Home</a>
+        {section && <><span aria-hidden="true">/</span><a href={sectionUrl(section.id)}>{section.title}</a></>}
+      </nav>
+      <h1>{title}</h1>
+      <EntryMeta date={item?.date} minutes={minutes} tags={item?.tags} />
+    </header>
+
+    {contents.length >= 3 && (
+      <nav class="toc" aria-label="Table of contents">
+        <p>Contents</p>
+        <ul>
+          {contents.map((heading: { depth: number; slug: string; text: string }) => (
+            <li class={`depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="article-body"><slot /></div>
+
+    {section && (newer || older) && (
+      <nav class="pager" aria-label={`More in ${section.title}`}>
+        {older && <a class="older" href={older.url}><span>← Older</span>{older.title}</a>}
+        {newer && <a class="newer" href={newer.url}><span>Newer →</span>{newer.title}</a>}
+      </nav>
+    )}
+  </article>
+</Site>
+
+<script>
+  const body = document.querySelector('.article-body');
+
+  if (body) {
+    for (const heading of body.querySelectorAll<HTMLHeadingElement>('h2[id], h3[id], h4[id]')) {
+      const anchor = document.createElement('a');
+      anchor.className = 'anchor';
+      anchor.href = `#${heading.id}`;
+      anchor.textContent = '#';
+      anchor.setAttribute('aria-label', `Link to section: ${heading.textContent}`);
+      heading.append(anchor);
+    }
+
+    for (const pre of body.querySelectorAll<HTMLPreElement>('pre')) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'code-toolbar';
+
+      const language = document.createElement('span');
+      language.textContent = pre.dataset.language ?? '';
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-live', 'polite');
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent ?? '');
+          button.textContent = 'Copied';
+        } catch (error) {
+          console.error('Could not copy the code block.', error);
+          button.textContent = 'Failed';
+        }
+        setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+      });
+
+      toolbar.append(language, button);
+      pre.replaceWith(wrapper);
+      wrapper.append(toolbar, pre);
+    }
+  }
+</script>
+
+<style is:global>
+  article {
+    padding-top: 32px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .article-heading {
+    margin-bottom: 24px;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .55em;
+    font-size: .85rem;
+    color: var(--text-secondary);
+  }
+
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+
+  .article-heading h1 {
+    margin: 14px 0 4px;
+  }
+
+  .article-body h2,
+  .article-body h3,
+  .article-body h4 {
+    scroll-margin-top: 16px;
+  }
+
+  .anchor {
+    margin-left: .4em;
+    font-weight: 400;
+    color: var(--text-muted);
+    opacity: 0;
+  }
+
+  .article-body :is(h2, h3, h4):hover .anchor,
+  .anchor:focus-visible {
+    opacity: 1;
+  }
+
+  .toc {
+    margin: 0 0 28px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: .9rem;
+  }
+
+  .toc p {
+    margin: 0 0 6px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc li {
+    line-height: 1.8;
+  }
+
+  .toc .depth-3 {
+    padding-left: 1.2em;
+  }
+
+  .article-body :not(pre) > code {
+    padding: .1em .35em;
+    border-radius: 4px;
+    background: var(--accent-light);
+    font-size: .9em;
+  }
+
+  .code-block {
+    margin: 16px 0;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #24292e;
+  }
+
+  .code-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 4px 16px;
+    background: #2d333b;
+    color: #9da7b3;
+    font-size: .75rem;
+  }
+
+  .code-toolbar button {
+    padding: 2px 8px;
+    border: 1px solid #444c56;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .code-toolbar button:hover {
+    border-color: #6aabde;
+    color: #fff;
+  }
+
+  article pre {
+    padding: 16px;
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+
+  .code-block pre {
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .table-scroll {
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .table-scroll table {
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: .9rem;
+  }
+
+  .table-scroll th,
+  .table-scroll td {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    overflow-wrap: normal;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .table-scroll th {
+    background: var(--accent-light);
+  }
+
+  .markdown-alert {
+    --alert: #3b82f6;
+    margin: 16px 0;
+    padding: 10px 16px;
+    border-left: 4px solid var(--alert);
+    border-radius: 0 6px 6px 0;
+    background: color-mix(in srgb, var(--alert) 10%, transparent);
+  }
+
+  .markdown-alert > :last-child {
+    margin-bottom: 0;
+  }
+
+  .markdown-alert-tip { --alert: #2da44e; }
+  .markdown-alert-important { --alert: #8250df; }
+  .markdown-alert-warning { --alert: #bf8700; }
+  .markdown-alert-caution { --alert: #d1242f; }
+
+  .markdown-alert-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--alert) 65%, var(--text));
+  }
+
+  .markdown-alert-title svg {
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  article img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    max-width: 48%;
+    line-height: 1.4;
+  }
+
+  .pager span {
+    font-size: .8rem;
+    color: var(--text-secondary);
+  }
+
+  .pager .newer {
+    margin-left: auto;
+    text-align: right;
+  }
+</style>

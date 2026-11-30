@@ -1,0 +1,76 @@
+---
+import { formatDate, type Item } from '../lib/content';
+
+type Props = Pick<Item, 'date' | 'minutes' | 'tags'>;
+
+const { date, minutes, tags } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+{(date || minutes || tags?.length) ? (
+  <div class="entry-meta">
+    {date && <time datetime={date}>{formatDate(date)}</time>}
+    {minutes && (
+      <span class="duration">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25">
+          <circle cx="8" cy="8" r="6" /><path d="M8 4v4l2.5 1.5" stroke-linecap="round" />
+        </svg>
+        {minutes} min read
+      </span>
+    )}
+    {tags?.length ? (
+      <ul aria-label="Tags">
+        {tags.map((tag) => <li><a href={`${base}/tags/${tag}/`}>#{tag}</a></li>)}
+      </ul>
+    ) : null}
+  </div>
+) : null}
+
+<style>
+  .entry-meta, ul, .duration {
+    display: flex;
+    align-items: center;
+  }
+
+  .entry-meta {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-size: .82rem;
+    line-height: 1.5;
+  }
+
+  .duration {
+    gap: .35em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  svg { width: 1em; height: 1em; }
+
+  ul {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li { max-width: 100%; }
+
+  a {
+    display: block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--accent-light);
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+
+  a:hover, a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+</style>

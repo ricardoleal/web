@@ -1,0 +1,87 @@
+---
+import { formatDate, type Item } from '../lib/content';
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="item-list">
+  {items.map((item) => (
+    <li>
+      <a class="item-title" href={item.url}>{item.title}</a>
+      {item.stars ? (
+        <span class="item-meta"><span aria-hidden="true">★</span> {item.stars}<span class="visually-hidden"> stars</span></span>
+      ) : item.date ? (
+        <time class="item-meta" datetime={item.date}>{formatDate(item.date)}</time>
+      ) : null}
+      {item.description && <p class="item-description">{item.description}</p>}
+    </li>
+  ))}
+</ul>
+
+<style is:global>
+  .item-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+    padding: 11px 0;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .item-list li:first-child {
+    border-top: 0;
+  }
+
+  .item-title {
+    font: 600 1.05rem/1.4 'Source Sans 3', Inter, sans-serif;
+  }
+
+  .item-title:hover,
+  .item-title:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+
+  .item-meta {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: .85rem;
+    line-height: 1.5rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .item-description {
+    grid-column: 1;
+    max-width: 60ch;
+    margin: 1px 0 0;
+    font-size: .92rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 480px) {
+    .item-list li {
+      grid-template-columns: 1fr;
+    }
+
+    .item-meta {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .item-description {
+      grid-row: 3;
+    }
+  }
+</style>
