@@ -1,0 +1,53 @@
+---
+import ItemList from '../../components/ItemList.astro';
+import Site from '../../layouts/Site.astro';
+import { getSections } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const sections = await getSections();
+  const tags = new Set(sections.flatMap((section) => section.items.flatMap((item) => item.tags ?? [])));
+  return [...tags].map((tag) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sections = await getSections();
+const tagged = sections
+  .map((section) => ({ ...section, items: section.items.filter((item) => item.tags?.includes(tag as string)) }))
+  .filter((section) => section.items.length > 0);
+---
+
+<Site title={`#${tag} | Ricardo Leal`}>
+  <div class="tag-page">
+    <p><a href={`${base}/`}>← Home</a></p>
+    <h1>#{tag}</h1>
+    {tagged.map((section) => (
+      <section class="entries">
+        <h2>{section.title}</h2>
+        <ItemList items={section.items} />
+      </section>
+    ))}
+  </div>
+</Site>
+
+<style is:global>
+  .tag-page {
+    padding-top: 32px;
+  }
+
+  .tag-page > p {
+    margin: 0 0 16px;
+    font-size: .85rem;
+  }
+
+  .tag-page .entries {
+    padding: 22px 0 0;
+  }
+
+  .tag-page .entries h2 {
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+  }
+</style>
