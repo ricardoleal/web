@@ -23,6 +23,7 @@ function rehypeScrollableTables() {
 }
 
 export default defineConfig({
+  site: 'https://www.ricardoleal.me',
   base: process.env.BASE_PATH || '/',
   markdown: {
     processor: unified({
