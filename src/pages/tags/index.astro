@@ -1,0 +1,81 @@
+---
+import Site from '../../layouts/Site.astro';
+import { getSections } from '../../lib/content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sections = await getSections();
+
+const counts = new Map<string, number>();
+for (const section of sections) {
+  for (const item of section.items) {
+    for (const tag of item.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+}
+const tags = [...counts].sort(([a], [b]) => a.localeCompare(b));
+---
+
+<Site title="Tags | Ricardo Leal" description="Notes and workshops grouped by topic.">
+  <div class="tag-page">
+    <p><a href={`${base}/`}>← Home</a></p>
+    <h1>Tags</h1>
+    <p class="intro">Notes and workshops grouped by topic.</p>
+    <ul class="tags">
+      {tags.map(([tag, count]) => (
+        <li>
+          <a href={`${base}/tags/${tag}/`}>#{tag} <span class="count">{count}</span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Site>
+
+<style>
+  .tag-page {
+    padding-top: 32px;
+  }
+
+  .tag-page > p {
+    margin: 0 0 16px;
+    font-size: .85rem;
+  }
+
+  h1 {
+    margin-bottom: 6px;
+  }
+
+  .intro {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-secondary);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: border-color .15s, background .15s;
+  }
+
+  .tags a:hover,
+  .tags a:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .count {
+    font-size: .8rem;
+    color: var(--text-secondary);
+  }
+</style>

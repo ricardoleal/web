@@ -1,4 +1,6 @@
 node_modules/
+# A global "tags" ignore rule (Vim tag files) otherwise hides this directory.
+!src/pages/tags/
 dist/
 .astro/
 .env

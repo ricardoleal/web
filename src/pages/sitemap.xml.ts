@@ -23,6 +23,9 @@ export const GET: APIRoute = async ({ site }) => {
       }
     }
   }
+  if (tagDates.size > 0) {
+    urls.set(`${base}/tags/`, newest([...tagDates.values()].flat()));
+  }
   for (const [tag, dates] of tagDates) {
     urls.set(`${base}/tags/${tag}/`, newest(dates));
   }
