@@ -1,6 +1,6 @@
 ---
+import DatedIndex from '../components/DatedIndex.astro';
 import ItemList from '../components/ItemList.astro';
-import NoteIndex from '../components/NoteIndex.astro';
 import Site from '../layouts/Site.astro';
 import { getSections } from '../lib/content';
 
@@ -18,7 +18,9 @@ const { section } = Astro.props;
   <section class="section-index">
     <h1>{section.title}</h1>
     <p>{section.description}</p>
-    {section.id === 'notes' ? <NoteIndex items={section.items} /> : <ItemList items={section.items} />}
+    {section.items.some((item) => item.date)
+      ? <DatedIndex items={section.items} />
+      : <ItemList items={section.items} />}
   </section>
 </Site>
 

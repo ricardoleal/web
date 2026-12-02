@@ -10,15 +10,15 @@ const { items } = Astro.props;
 const days = Map.groupBy(items, (item) => item.date);
 ---
 
-{Array.from(days, ([date, notes]) => (
+{Array.from(days, ([date, entries]) => (
   <section class="day">
     <h2>{date ? <time datetime={date}>{formatDate(date)}</time> : 'Undated'}</h2>
-    <ul class="notes">
-      {notes.map((note) => (
+    <ul class="day-list">
+      {entries.map((entry) => (
         <li>
-          <a class="note-title" href={note.url}>{note.title}</a>
-          {note.description && <p class="note-summary">{note.description}</p>}
-          <EntryMeta minutes={note.minutes} tags={note.tags} />
+          <a class="entry-title" href={entry.url}>{entry.title}</a>
+          {entry.description && <p class="entry-summary">{entry.description}</p>}
+          <EntryMeta minutes={entry.minutes} tags={entry.tags} />
         </li>
       ))}
     </ul>
@@ -41,21 +41,21 @@ const days = Map.groupBy(items, (item) => item.date);
     color: var(--text-secondary);
   }
 
-  ul {
+  .day-list {
     list-style: none;
     padding: 0;
     margin: 0;
   }
 
-  .notes > li + li {
+  .day-list > li + li {
     margin-top: 16px;
   }
 
-  .note-title {
+  .entry-title {
     font: 600 1.2rem/1.4 'Source Sans 3', Inter, sans-serif;
   }
 
-  .note-summary {
+  .entry-summary {
     max-width: 60ch;
     margin: 2px 0 0;
     font-size: .92rem;
