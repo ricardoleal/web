@@ -8,7 +8,7 @@ tags: [terragrunt, terraform, aws]
 
 It usually starts innocently. You write some Terraform for `dev`, it works, and someone asks for `prod`. The fastest answer is `cp -r dev prod`, a quick find-and-replace on a few names, and you move on. A month later there's a `staging` copy too, each directory has drifted in its own direction, and a one-line provider upgrade means editing the same block in three places and hoping you didn't miss one. The copies were cheap; keeping them identical is not.
 
-This workshop is about climbing out of that hole — and understanding the tools well enough that you don't dig it again.
+This Terragrunt workshop is about climbing out of that hole — and understanding the tools well enough that you don't dig it again.
 
 ## What is Terraform?
 

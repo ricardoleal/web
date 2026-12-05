@@ -36,6 +36,7 @@ const structuredData = JSON.stringify({
   ...(typeof description === 'string' && { description }),
   ...(item?.date && { datePublished: item.date }),
   ...(item?.tags?.length && { keywords: item.tags.join(', ') }),
+  image: new URL(`${base}/og-default.png`, Astro.site).href,
   author: { '@type': 'Person', name: 'Ricardo Leal', url: Astro.site.href },
   mainEntityOfPage: shareUrl,
 });

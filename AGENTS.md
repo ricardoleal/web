@@ -15,7 +15,7 @@ This is a static Astro site published on GitHub Pages. Keep the public README to
 - Keep the homepage text-first, without an avatar. Preserve the `:$ ricardoleal_` wordmark: the prompt stays still, the name types once per browser, and the underscore blinks. Show the complete name immediately on later visits or with reduced motion. Reuse the CV fonts, theme colors and social footer. Respect keyboard focus.
 - In the header, render the exact current page as text with `aria-current="page"`. On an article, its parent section remains a working link. Keep internal links relative to Astro's configured base path.
 - Use the shared entry metadata component for tag links and reading time. Keep contact in the footer as a direct email link; do not introduce a contact form.
-- SEO metadata is generated, not hand-authored: the site layout emits the canonical URL and Open Graph and Twitter tags for every page from the configured site URL, and the article layout adds `schema.org/Article` JSON-LD (headline, description, date, tags) through the layout's `head` slot. Pages pass `ogType` only when they are articles. Keep these in the layouts; do not add per-page meta tags or duplicate them in content files.
+- SEO metadata is generated, not hand-authored: the site layout emits the canonical URL and Open Graph and Twitter tags for every page from the configured site URL, using the default social image in `public/og-default.png`, and the article layout adds `schema.org/Article` JSON-LD (headline, description, date, tags, image) through the layout's `head` slot. Pages pass `ogType` only when they are articles. Keep these in the layouts; do not add per-page meta tags or duplicate them in content files.
 
 ## Checking changes
 
