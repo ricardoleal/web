@@ -28,9 +28,21 @@ const older = section && index >= 0 ? section.items[index + 1] : undefined;
 
 const minutes = readingMinutes(rawContent());
 const contents = headings.filter((heading: { depth: number }) => heading.depth === 2 || heading.depth === 3);
+
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  ...(typeof description === 'string' && { description }),
+  ...(item?.date && { datePublished: item.date }),
+  ...(item?.tags?.length && { keywords: item.tags.join(', ') }),
+  author: { '@type': 'Person', name: 'Ricardo Leal', url: Astro.site.href },
+  mainEntityOfPage: shareUrl,
+});
 ---
 
-<Site title={`${title} | Ricardo Leal`} description={typeof description === 'string' ? description : undefined}>
+<Site title={`${title} | Ricardo Leal`} description={typeof description === 'string' ? description : undefined} ogType="article">
+  <script type="application/ld+json" is:inline slot="head" set:html={structuredData} />
   <article>
     <header class="article-heading">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
